@@ -1,6 +1,6 @@
 {
-  "_說明": "完全虛構的去識別化示範 student_profile.json（schema v2.0）。",
-  "schema_version": "2.0",
+  "_說明": "完全虛構的去識別化示範 student_profile.json（schema v3.0，示範非線性 weighted 加權決策模式與 semester_overrides）。",
+  "schema_version": "3.0",
   "last_updated": "2024-09-01",
   "school_adapter": null,
   "paths": {
@@ -37,10 +37,75 @@
     ],
     "last_checked": "2024-09-01"
   },
-  "priority_order": ["畢業", "主要進階目標", "成績/排名", "時間餘裕", "次要目標"],
+  "decision_model": {
+    "mode": "weighted",
+    "tie_break_policy": "present_options",
+    "score_margin_for_options": 5,
+    "hard_constraints": [
+      {
+        "id": "hc_on_time_grad",
+        "name": "準時畢業紅線",
+        "rule": "於 116-1 前完成 128 學分及全部非學分畢業門檻",
+        "enabled": true,
+        "source": "01_要求與目標/目標與門檻說明.md"
+      },
+      {
+        "id": "hc_gpa_floor",
+        "name": "GPA 安全底線",
+        "rule": "單學期硬課不超過 3 門，避免影響申請與獎學金 GPA 門檻",
+        "enabled": true,
+        "source": "01_要求與目標/目標與門檻說明.md"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "grad_progress",
+        "name": "畢業學分推進",
+        "metric": "本學期完成之必修與缺口類別學分數",
+        "weight": 25,
+        "min_acceptable": "至少推進 9 學分畢業缺口",
+        "enabled": true
+      },
+      {
+        "id": "core_readiness",
+        "name": "研究所核心先修完整度",
+        "metric": "數學、統計與程式核心課程覆蓋率",
+        "weight": 30,
+        "min_acceptable": "本學期至少含 2 門核心課",
+        "enabled": true
+      },
+      {
+        "id": "gpa_stability",
+        "name": "成績與排名穩定度",
+        "metric": "評分透明度與過往停修／負擔風險控制",
+        "weight": 25,
+        "enabled": true
+      },
+      {
+        "id": "time_buffer",
+        "name": "時間餘裕與備考彈性",
+        "metric": "保留專題研究與語言檢定備考之完整空堂",
+        "weight": 20,
+        "enabled": true
+      }
+    ],
+    "semester_overrides": {
+      "115-1": {
+        "reason": "專題發表與研究所申請送件衝刺期，提高時間餘裕權重",
+        "mode": "weighted",
+        "objective_weight_overrides": {
+          "grad_progress": 20,
+          "core_readiness": 20,
+          "gpa_stability": 25,
+          "time_buffer": 35
+        }
+      }
+    },
+    "notes": "此範例示範非線性 weighted 權衡；其他學生可依需求改用 lexicographic、tiered 或 pareto。"
+  },
   "targets": {
-    "primary": "準時畢業與研究所申請",
-    "secondary": null,
+    "summary": "準時畢業與研究所申請（先修核心、GPA 與餘裕動態權衡）",
+    "allow_extended_study": false,
     "notes": "申請截止前須修完基礎核心課程並維持穩定排名。"
   },
   "recurring_busy_slots": { "wed": ["3", "4"] },
@@ -67,8 +132,8 @@
   "taken_courses": {
     "completed": {
       "112-1": [
-        { "code": "CS101", "name": "程式設計導論", "credit": 3, "score": 88 },
-        { "code": "MATH101", "name": "基礎數學(一)", "credit": 3, "score": 85 }
+        { "code": "CS101", "name": "程式設計導論", "credit": 3, "score": 88, "passed": true },
+        { "code": "MATH101", "name": "基礎數學(一)", "credit": 3, "score": 85, "passed": true }
       ]
     },
     "in_progress": [],
@@ -77,20 +142,114 @@
   },
   "current_plan": {
     "semester": "113-2",
-    "target_credits": 18,
-    "status": "範例草稿",
+    "target_credits": 15,
+    "status": "draft",
     "official_verified": null,
     "courses": [
-      { "course_id": "STAT20101", "code": "STAT201", "name": "機率與統計", "teacher": "教師A", "credit": 3, "slots": "二2,3,4", "stage": "預計加選" },
-      { "course_id": "CS20202", "code": "CS202", "name": "資料結構", "teacher": "教師B", "credit": 3, "slots": "四2,3,4", "stage": "預計加選" }
+      {
+        "course_id": "STAT20101",
+        "code": "STAT201",
+        "name": "機率與統計",
+        "teacher": "教師A",
+        "credit": 3,
+        "slots": "二2,3,4",
+        "category": "major_required",
+        "stage": "預計初選",
+        "evidence_tier": "OFFICIAL_VERIFIED",
+        "risk_level": "medium",
+        "risk_reasons": ["核心數學負擔較高"],
+        "repeatable": false
+      },
+      {
+        "course_id": "CS20202",
+        "code": "CS202",
+        "name": "資料結構",
+        "teacher": "教師B",
+        "credit": 3,
+        "slots": "四2,3,4",
+        "category": "major_required",
+        "stage": "預計初選",
+        "evidence_tier": "OFFICIAL_VERIFIED",
+        "risk_level": "high",
+        "risk_reasons": ["歷年選修人數接近上限", "演算法先修關鍵課"],
+        "repeatable": false
+      },
+      {
+        "course_id": "MATH20101",
+        "code": "MATH201",
+        "name": "線性代數",
+        "teacher": "教師D",
+        "credit": 3,
+        "slots": "一2,3,4",
+        "category": "major_required",
+        "stage": "預計初選",
+        "evidence_tier": "OFFICIAL_VERIFIED",
+        "risk_level": "medium",
+        "risk_reasons": ["期中期末權重較高"],
+        "repeatable": false
+      },
+      {
+        "course_id": "CS21001",
+        "code": "CS210",
+        "name": "資料庫系統",
+        "teacher": "教師E",
+        "credit": 3,
+        "slots": "五2,3,4",
+        "category": "major_elective",
+        "stage": "預計初選",
+        "evidence_tier": "OFFICIAL_VERIFIED",
+        "risk_level": "low",
+        "risk_reasons": [],
+        "repeatable": false
+      },
+      {
+        "course_id": "GE10201",
+        "code": "GE102",
+        "name": "科技與社會",
+        "teacher": "教師F",
+        "credit": 3,
+        "slots": "三6,7,8",
+        "category": "core",
+        "stage": "志願抽籤",
+        "evidence_tier": "OFFICIAL_VERIFIED",
+        "risk_level": "high",
+        "risk_reasons": ["通識熱門課須抽籤"],
+        "repeatable": false
+      }
     ],
     "selection_stages": [
       { "stage": "初選", "dates": "2025/1/10-1/15", "status": "未開始", "note": "範例日期" },
       { "stage": "加退選", "dates": "2025/2/22-3/5", "status": "未開始", "note": "範例日期" }
     ],
     "backups": [
-      { "course_id": "CS20203", "code": "CS202", "name": "資料結構", "teacher": "教師C", "slots": "四2,3,4", "trigger": "CS20202 額滿", "cascade": "同時段替補，無衝堂" }
-    ]
+      {
+        "replaces": "CS20202",
+        "course_id": "CS20203",
+        "code": "CS202",
+        "name": "資料結構",
+        "teacher": "教師C",
+        "slots": "四2,3,4",
+        "trigger": "CS20202 額滿",
+        "cascade": "同時段替補，無衝堂且維持核心先修"
+      },
+      {
+        "replaces": "GE10201",
+        "course_id": "GE10501",
+        "code": "GE105",
+        "name": "人文與倫理",
+        "teacher": "教師G",
+        "slots": "三6,7,8",
+        "trigger": "GE10201 未抽中",
+        "cascade": "同時段通識替補，不影響其餘課程與忙碌時段"
+      }
+    ],
+    "stress_test": {
+      "lottery_fail_min_credits": 9,
+      "midterm_withdraw_min_credits": 12,
+      "prereq_chain_impact": "若 CS202 資料結構停修，須於 114-1 補修以免延誤演算法先修鏈",
+      "backup_constraint_safe": true,
+      "pass": true
+    }
   },
   "milestones": [
     { "date": "2025-05", "item": "確認實務專題指導教授" },

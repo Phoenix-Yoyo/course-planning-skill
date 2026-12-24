@@ -4,6 +4,7 @@
 
 <div align="center">
   <img src="https://img.shields.io/badge/Agent_Skills-Universal_SOP-blue?style=for-the-badge" alt="Agent Skills Universal SOP" />
+  <img src="https://img.shields.io/badge/Schema-v3.0_(v2.0_Compat)-teal?style=for-the-badge" alt="Schema v3.0" />
   <img src="https://img.shields.io/badge/AI_Authored-Independent-purple?style=for-the-badge" alt="AI Authored Independent" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License" />
 </div>
@@ -16,38 +17,37 @@
 > * **外部資料授權與隱私免責**：本專案之 MIT 授權僅適用於本專案自行創作的文件、範本與腳本，**不及於**各校官網課表、法規 PDF、目標機構簡章或任何第三方資料，使用者應自行確認並遵守各來源網站之使用條款。此外，**切勿將個人真實成績單 PDF、學號、姓名或系統截圖上傳至公開倉庫**。
 
 這是一個專為大學生與 AI 助理設計的通用課程規劃 **Agent Skill**。
-主要目的是提供一套跨學校、跨目標、可跨對話接手的標準作業流程（SOP），賦予 AI 自動初始化規劃資料夾、每次主動上網查核最新校規、健檢課表風險與備援、以及同步維護所有規劃文件的能力。
+主要目的是提供一套**跨學校、跨目標、不依賴單一優先順序、可跨對話接手**的嚴謹標準作業流程（SOP），賦予 AI 自動初始化規劃資料夾、套用彈性決策模型、執行階段閘門查核與本機確定性驗證、主動上網查核最新校規、完成壓力測試與同步維護所有規劃文件的能力。
 
 ---
 
 ## 核心特色 (Features)
 
-本 Skill 涵蓋從空白資料夾初始化到學期輪替的完整修課規劃生命週期，具備以下 6 大特色：
-
-1. **跨學校／跨目標通用泛化**：主流程不綁定任何特定學校、學制或留學目標；優先順序、畢業規則與進階目標（準時畢業、留學／ECTS 對照、推甄、雙主修、輔系、轉系、GPA／班排最佳化）皆由工作區內的 `student_profile.json` 驅動。
-2. **預設四資料夾自動初始化**：指向空白資料夾時，自動建立標準目錄（`01_要求與目標`、`02_法規與官方公告`、`03_成績單與系統截圖`、`04_規劃文件`），並保留 `paths` 欄位完整相容既有舊資料夾結構。
-3. **每次必查在學學校最新法規（強制）**：不論整學期規劃、課表調整或唯讀健檢，每次皆依 `regulation_check.md` 主動上網查核選課辦法、學則與入學課綱、修法溯及既往條款、停修／重複修課規定與當期時程，並標記查詢日期、來源 URL 與有無異動。
-4. **跨對話零記憶接手**：所有學籍、已修課程、法規查核快照、備援清單、待辦 `open_items` 與變更紀錄 `CHANGELOG.md` 皆落地於檔案中，重開對話或更換 AI 助理都能無縫接手。
-5. **雙模式標準輸出**：嚴格區分「模式 A：規劃定案模式（全檔同步並更新 `CHANGELOG.md`）」與「模式 B：唯讀健檢模式（只核對與評估風險，絕不修改檔案）」，避免誤改既有定案。
-6. **模組化學校 Adapter**：可自由擴充各校專屬的課程系統查詢指南與腳本；本倉庫內建 **國立臺北科技大學（NTUT）** 去識別化範例 Adapter（含 `ntut-course` MCP 實測限制與公開課表逐班核對腳本）。
-7. **交付前獨立審查機制**：內建 `independent_audit.md` 六大面向審查清單（JSON Schema、法規原文數字與檢定效期、同教師組合開課年數、跨檔算術溯源、完整未截斷 URL 與可靠度分級），支援零記憶 subagent 獨立複查。
+1. **多模式彈性決策框架（不綁定單一優先順序）**：將「不可妥協的硬約束（系統 4 項法規＋自訂底線）」與「個人化軟目標」分離，支援 **4 種決策模式**（`lexicographic` 階梯排序、`tiered` 分層並列、`weighted` 加權權衡、`pareto` 純多方案比較）與 **`semester_overrides` 按學期覆寫**；內建 6 種多元學生原型僅供訪談引導，並完整向下相容舊版 Schema v2.0（`priority_order`）。
+2. **`G-Init` 啟動前調查與 G0–G5 六大階段閘門（Hard Gates）**：從零啟動時**預設使用者零情報**，由 AI 分輪以白話引導並主動上網代查校規，經使用者確認總表通過 **`G-Init`** 後才動工建檔（**調查結束前不建目錄不寫檔**）；後續流程依序把關工作區基線（G0）、法規查核（G1）、決策模型完整（G2）、硬約束零違反（G3）、多方案權衡決策（G4）到驗證與獨立審查（G5），未過閘門即阻擋定案。
+3. **六級證據標籤（Evidence Tiering）**：嚴格區分 `[OFFICIAL_VERIFIED]`、`[TRANSCRIPT_VERIFIED]`、`[TOOL_CACHED]`、`[HISTORICAL_EST]`、`[USER_STATED]`、`[UNVERIFIED]`，杜絕把快取或口述當作定案依據。
+4. **風險分級備援與三項壓力測試**：強制驗算 **S1 抽籤／搶課全落選最低學分**、**S2 期中停修與擋修連鎖**、**S3 備援切換後硬約束邊界**，並確保所有高風險課程皆有對應備援。
+5. **本機免連網確定性驗證腳本（`validate_workspace.ps1`）**：以 PowerShell 7 自動檢查 JSON 語法、Schema、決策模型（含權重總和=100 與學期覆寫）、學分算術與法定上下限、週課表衝堂矩陣（含固定忙碌時段）、同名／同編碼重複修課、截斷 URL 與 Gate G5 狀態。
+6. **四種標準輸出模式**：嚴格區分 **模式 A（規劃定案）**、**模式 B（唯讀健檢）**、**模式 C（新專案初始化）** 與 **模式 D（多方案權衡決策，唯讀不改檔）**。
+7. **每次必查在學學校最新法規（強制）**：依 `regulation_check.md` 主動上網查核 A～E 五大類別最新法規、修法溯及條款與當期時程，並標註發布單位、完整未截斷 URL 與證據等級。
+8. **模組化學校 Adapter 與跨對話零記憶接手**：支援擴充各校查詢工具與腳本（內建去識別化 **NTUT** 範例 Adapter），搭配 `independent_audit.md` 七大面向獨立審查機制，重開對話或更換 AI 皆可無縫接手。
 
 ---
 
 ## 預設工作區與倉庫結構 (Structure)
 
-### 預設四資料夾工作區結構（完整去識別化範例見 [`examples/sample-workspace/`](./examples/sample-workspace/)）
+### 預設四資料夾工作區結構（完整去識別化範例見 [`examples/sample-workspace/`](./examples/sample-workspace/)，示範 `weighted` 模式）
 
 ```text
 <你的課程規劃資料夾>/
 ├── AGENTS.md                         # 新對話自動入口（啟用 course-planning skill）
 ├── README.md                         # 專案導覽與快速連結
-├── 01_要求與目標/                    # 畢業標準、留學／推甄／雙主修／輔系／轉系要求
+├── 01_要求與目標/                    # 畢業標準、個人硬約束、決策模型與進階目標說明
 ├── 02_法規與官方公告/                # regulations_snapshot.md、官方公告 PDF、資格證明回信
 ├── 03_成績單與系統截圖/              # 歷年成績單、選課截圖、志願存證
 │   └── 舊版封存/                     # 被取代的舊課表與草稿（只移不刪）
 └── 04_規劃文件/                      # 機讀與人類可讀的規劃文件
-    ├── student_profile.json          # 機讀唯一基準（schema v2.0）
+    ├── student_profile.json          # 機讀唯一基準（schema v3.0，向下相容 v2.0）
     ├── CHANGELOG.md                  # 變更紀錄（新的在上）
     ├── 00_總覽與目標基準.md
     ├── 01_畢業學分與法規盤點.md
@@ -65,22 +65,24 @@ course-planning-skill/
 ├── .gitignore
 ├── skills/
 │   └── course-planning/
-│       ├── SKILL.md                                # 主 SOP 與 9 種情境路由
+│       ├── SKILL.md                                # 主 SOP、G-Init 與 G0–G5 閘門、證據等級與 11 種情境路由
 │       ├── references/
-│       │   ├── workspace_bootstrap.md              # 四資料夾初始化 SOP
-│       │   ├── regulation_check.md                 # 每次必查最新法規 SOP
-│       │   ├── independent_audit.md                # 交付前獨立審查 SOP
-│       │   ├── semester_rollover.md                # 學期輪替與特殊情境
+│       │   ├── decision_framework.md               # 彈性決策框架（4 模式／覆寫／6 原型／v2.0 遷移）
+│       │   ├── workspace_bootstrap.md              # 兩階段初始化（Phase 1 唯讀調查 G-Init → Phase 2 建檔）
+│       │   ├── regulation_check.md                 # 每次必查最新法規 SOP（Gate G1）
+│       │   ├── independent_audit.md                # 交付前七大面向獨立審查 SOP（Gate G5）
+│       │   ├── semester_rollover.md                # 學期輪替、決策模型調整與 v2.0→v3.0 遷移
 │       │   └── adapters/
 │       │       ├── README.md                       # 新增其他學校 Adapter 指南
 │       │       └── ntut.md                         # 範例：國立臺北科技大學 (NTUT)
 │       ├── resources/
-│       │   ├── student_profile.template.json       # 通用機讀範本 (schema v2.0)
-│       │   └── regulations_snapshot.template.md    # 法規查核快照範本
+│       │   ├── student_profile.template.json       # 通用機讀範本 (schema v3.0)
+│       │   └── regulations_snapshot.template.md    # 含證據等級欄之法規查核快照範本
 │       └── scripts/
+│           ├── validate_workspace.ps1              # 本機免連網確定性驗證腳本
 │           └── ntut_fetch_official.ps1             # NTUT 公開課表逐班核對腳本
 └── examples/
-    └── sample-workspace/                           # 虛構學生去識別化示範工作區
+    └── sample-workspace/                           # 虛構學生去識別化示範工作區（weighted 模式）
 ```
 
 ---
@@ -91,13 +93,13 @@ course-planning-skill/
 
 ```bash
 # 方式 1：使用 Open Agent Skills CLI（安裝至目前專案）
-npx skills add <your-username>/course-planning-skill
+npx skills add Phoenix-Yoyo/course-planning-skill
 
 # 方式 2：使用 Open Agent Skills CLI（全域安裝）
-npx skills add <your-username>/course-planning-skill -g
+npx skills add Phoenix-Yoyo/course-planning-skill -g
 
 # 方式 3：直接複製倉庫
-git clone https://github.com/<your-username>/course-planning-skill.git
+git clone https://github.com/Phoenix-Yoyo/course-planning-skill.git
 cd course-planning-skill
 ```
 
@@ -113,8 +115,13 @@ cd course-planning-skill
 ### 2. Claude Code / Codex / 其他支援 Agent Skills 的工具
 將 `skills/course-planning/` 複製到該客戶端對應的 `skills/` 目錄即可。
 
-### 3. 選用：搭配北科大 `ntut-course-mcp`
-若你是國立臺北科技大學學生，可在 `student_profile.json` 設定 `"school_adapter": "ntut"`，並視需求另行掛載 [`ntut-course-mcp`](https://github.com/<your-username>/ntut-course-mcp)（詳見 [`skills/course-planning/references/adapters/ntut.md`](./skills/course-planning/references/adapters/ntut.md)）。
+### 3. 本機確定性驗證腳本（需要 PowerShell 7 / `pwsh`）
+```powershell
+pwsh -NoProfile -File skills/course-planning/scripts/validate_workspace.ps1 -WorkspacePath examples/sample-workspace -Strict
+```
+
+### 4. 選用：搭配北科大 `ntut-course-mcp`
+若你是國立臺北科技大學學生，可在 `student_profile.json` 設定 `"school_adapter": "ntut"`，並視需求另行掛載 [`ntut-course-mcp`](https://github.com/Phoenix-Yoyo/ntut-course-mcp)（詳見 [`skills/course-planning/references/adapters/ntut.md`](./skills/course-planning/references/adapters/ntut.md)）。
 
 ---
 
@@ -122,17 +129,20 @@ cd course-planning-skill
 
 裝好本 Skill 後，你可以直接對 AI 下達以下指令：
 
-> **新專案從零初始化情境：**
-> 「這是一個空白資料夾，我是某大學資訊管理學系學生，目標是準時畢業並兼顧研究所申請。請用 `course-planning` 幫我建立預設四資料夾結構，並先上網查核我們學校最新的選課辦法與畢業規定。」
+> **新專案從零初始化（零情報新手適用，先引導調查再建檔）：**
+> 「這是一個空白資料夾，我是剛升大一的新生，完全不懂我們學校的畢業學分和選課規則，也還沒決定未來要不要推甄或實習。請用 `course-planning` 從頭一步步用白話引導我，先幫我上網查好學校規定，等我們全部確認完再建立規劃資料夾。」
 
-> **整學期課表規劃情境：**
-> 「請依我的 `student_profile.json` 與最新校規，幫我規劃下學期 18 學分的課表；如果畢業、先修門檻與 GPA 衝突，請嚴格照優先順序說明取捨並附上同時段備援與跨系選課志願序，定案後同步所有規劃文件與 `CHANGELOG.md`。」
+> **多方案權衡比較（模式 D）：**
+> 「請依我的 `student_profile.json` 與最新校規，幫我比較下學期 15 學分（留時間實習）與 18 學分（推進雙主修）這幾種排法，列出硬約束檢核、各目標維度的權衡矩陣與壓力測試下限，先不要改檔，讓我來選。」
 
-> **唯讀課表健檢情境：**
-> 「幫我檢查目前這學期課表還能不能用？請先上網確認最新法規有沒有變動，再檢查衝堂、人數與備援是否齊全。這次只需要唯讀健檢，不要改任何檔案。」
+> **加權／分層決策與驗證定案（模式 A）：**
+> 「我決定這個學期改用 `weighted` 權衡（畢業推進 25、先修完整 30、GPA 穩定 25、時間餘裕 20），請幫我更新 `semester_overrides` 並規劃下學期課表，跑完 `validate_workspace.ps1 -Strict` 與獨立審查後再同步所有文件。」
 
-> **學期結束更新成績情境：**
-> 「本學期成績單已經放進 `03_成績單與系統截圖/` 了，請依學期輪替流程更新已修課程、重算畢業學分缺口與進階目標進度，並列出下學期的待辦事項。」
+> **唯讀課表健檢（模式 B）：**
+> 「幫我檢查目前這學期課表還能不能用？請先上網確認最新法規有沒有變動，跑本機驗證腳本、檢查高風險備援與 S1／S2／S3 壓力測試。這次只需要唯讀健檢，不要改任何檔案。」
+
+> **舊版 Schema v2.0 遷移至 v3.0：**
+> 「我的工作區還是舊版 `priority_order`（Schema v2.0），請幫我規劃遷移至 v3.0 的 `decision_model`，先備份舊檔到 `舊版封存/`，確認完新模式後再執行腳本驗證。」
 
 ---
 
@@ -144,7 +154,7 @@ cd course-planning-skill
 
 ## 相關專案 (Related Projects)
 
-* 本專案在格式與北科大實務經驗上可搭配 [**ntut-course-mcp**](https://github.com/<your-username>/ntut-course-mcp) 使用；本倉庫**不包含**該專案或任何其他外部專案之原始碼與課程 JSON 資料。
+* 本專案在格式與北科大實務經驗上可搭配 [**ntut-course-mcp**](https://github.com/Phoenix-Yoyo/ntut-course-mcp) 使用；本倉庫**不包含**該專案或任何其他外部專案之原始碼與課程 JSON 資料。
 
 ---
 

@@ -1,18 +1,26 @@
 {
-  "_說明": "course-planning skill 通用機讀範本（schema v2.0）。新專案請複製至 04_規劃文件/student_profile.json 後依實際資訊填寫；未知或未驗證資料請填 null，不要編造。",
+  "_說明": "course-planning skill 通用機讀範本（schema v3.0，向下相容 v2.0 priority_order）。新專案請複製至 04_規劃文件/student_profile.json 後依實際資訊填寫；未知或未驗證資料請填 null，不要編造。決策模型說明請見 references/decision_framework.md。",
   "_format_notes": {
     "standard_year": "適用課綱年度（可填民國或西元學年，請註明於 notes 或文件）",
+    "decision_model.mode": "必填，可選：'lexicographic'（階梯優先序）| 'tiered'（分層並列）| 'weighted'（加權權衡，啟用 weight 總和=100）| 'pareto'（純多方案比較）",
+    "decision_model.tie_break_policy": "'present_options'（預設，進入模式 D 權衡矩陣）| 'prefer_lower_risk' | 'prefer_higher_flexibility'",
+    "decision_model.hard_constraints": "使用者自訂不可違反底線陣列，元素範例：{ \"id\": \"hc_gpa\", \"name\": \"獎學金 GPA 底線\", \"rule\": \"每學期 GPA >= 3.5\", \"enabled\": true, \"source\": \"獎學金辦法\" }",
+    "decision_model.objectives": "軟目標陣列，元素範例：{ \"id\": \"grad_progress\", \"name\": \"畢業學分推進\", \"metric\": \"完成缺口學分數\", \"priority\": 1, \"tier\": 1, \"weight\": 30, \"min_acceptable\": \"至少 9 學分\", \"enabled\": true }（只需填當前 mode 所需欄位）",
+    "decision_model.semester_overrides": "按學期覆寫物件，鍵為學期字串（如 '115-1'），值可含必填 reason 與選填 mode、hard_constraints_disable、hard_constraints_add、objective_weight_overrides、objective_tier_overrides、objective_priority_overrides",
+    "legacy_v2_compatibility": "若讀取到舊版 schema_version '2.0' 或無 decision_model 但有 priority_order，流程將自動以 lexicographic 相容模式解讀並提示遷移。",
     "recurring_busy_slots": "格式範例：{ \"wed\": [\"5\", \"6\"] }，鍵名用 mon/tue/wed/thu/fri/sat/sun，值為節次字串陣列",
-    "taken_courses.completed": "依學期分組，例如：{ \"113-1\": [{ \"code\": \"MATH101\", \"name\": \"微積分(一)\", \"credit\": 3, \"score\": 88 }] }",
-    "taken_courses.in_progress": "當學期在修課程陣列，結構同 completed 單筆元素（可省略 score）",
+    "taken_courses.completed": "依學期分組，例如：{ \"113-1\": [{ \"code\": \"MATH101\", \"name\": \"微積分(一)\", \"credit\": 3, \"score\": 88, \"passed\": true }] }",
+    "taken_courses.in_progress": "當學期在修課程陣列，結構同 completed 單筆元素（可省略 score 與 passed）",
     "graduation_rules.categories": "建議元素：{ \"id\": \"core\", \"name\": \"共同必修\", \"min_credits\": 28, \"overflow_to\": \"free\" }",
-    "current_plan.courses": "建議元素：{ \"course_id\": \"課號或流水號\", \"code\": \"課程識別碼/編碼\", \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"二2,3,4\", \"stage\": \"狀態\" }",
+    "current_plan.status": "建議枚舉：'confirmed' | 'provisional' | 'draft' | 'options_pending' | 'blocked'",
+    "current_plan.courses": "建議元素：{ \"course_id\": \"課號或流水號\", \"code\": \"課程識別碼/編碼\", \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"二2,3,4\", \"category\": \"major_required\", \"stage\": \"狀態\", \"evidence_tier\": \"OFFICIAL_VERIFIED\", \"risk_level\": \"low|medium|high\", \"risk_reasons\": [], \"repeatable\": false }",
     "current_plan.selection_stages": "建議元素：{ \"stage\": \"初選\", \"dates\": \"YYYY/MM/DD-MM/DD\", \"status\": \"未開始\", \"note\": \"說明\" }",
-    "current_plan.backups": "建議元素：{ \"course_id\": \"課號\", \"code\": null, \"name\": \"課名\", \"teacher\": \"教師\", \"slots\": \"時段\", \"trigger\": \"觸發條件\", \"cascade\": \"連動影響\" }",
+    "current_plan.backups": "建議元素：{ \"replaces\": \"欲替補之 course_id/code/name\", \"course_id\": \"課號\", \"code\": null, \"name\": \"課名\", \"teacher\": \"教師\", \"slots\": \"時段\", \"trigger\": \"觸發條件\", \"cascade\": \"連動影響\" }",
+    "current_plan.stress_test": "三項最壞情境壓力測試結果：S1 抽籤/搶課全落選最低學分、S2 任一高風險課期中停修後最低學分與擋修連鎖影響、S3 備援切換後是否仍符合所有硬約束",
     "milestones": "建議元素：{ \"date\": \"YYYY-MM\", \"item\": \"重要死線\" }",
     "open_items": "字串陣列，記錄待確認或待補資料項目"
   },
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "last_updated": "YYYY-MM-DD",
   "school_adapter": null,
   "paths": {
@@ -45,14 +53,22 @@
       "B. 學則與入學課綱畢業門檻",
       "C. 停修（撤選）、重修與重複修課規定",
       "D. 跨系／跨院／上修限制（及跨部，如該校適用）",
-      "E. 進階目標最新要求（若有）"
+      "E. 個人進階目標最新官方要求（若有：留學／升學／雙主修／輔系／轉系／獎學金／交換／實習等）"
     ],
     "last_checked": null
   },
-  "priority_order": ["畢業", "主要進階目標", "成績/排名", "時間餘裕", "次要目標"],
+  "decision_model": {
+    "mode": null,
+    "tie_break_policy": "present_options",
+    "score_margin_for_options": 5,
+    "hard_constraints": [],
+    "objectives": [],
+    "semester_overrides": {},
+    "notes": ""
+  },
   "targets": {
-    "primary": null,
-    "secondary": null,
+    "summary": null,
+    "allow_extended_study": null,
     "notes": ""
   },
   "recurring_busy_slots": {},
@@ -80,11 +96,18 @@
   "current_plan": {
     "semester": null,
     "target_credits": null,
-    "status": null,
+    "status": "draft",
     "official_verified": null,
     "courses": [],
     "selection_stages": [],
-    "backups": []
+    "backups": [],
+    "stress_test": {
+      "lottery_fail_min_credits": null,
+      "midterm_withdraw_min_credits": null,
+      "prereq_chain_impact": null,
+      "backup_constraint_safe": null,
+      "pass": null
+    }
   },
   "milestones": [],
   "open_items": []
