@@ -19,7 +19,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
    - **若找到** → 依 `paths` 對應各資料夾路徑；辨識 `schema_version`（`"3.0"` 或相容解讀 `"2.0"`，詳見 [decision_framework.md](./references/decision_framework.md)）；先讀 `open_items` 與 `CHANGELOG.md` 最近幾筆。
 3. **載入學校 Adapter（若有）**：
    - 若 profile 的 `school_adapter` 非空，讀取對應 [references/adapters/](./references/adapters/README.md) 檔案（`references/adapters/<school_adapter>.md`），套用該校專屬的查詢工具、腳本與實務規則。
-   - 若無對應 adapter，直接以 `search_web` 查核在學學校官方教務與選課網頁。
+   - 若無對應 adapter，直接使用網路搜尋工具查核在學學校官方教務與選課網頁。
 4. **情境路由**：
 
 | 使用者需求 | 執行流程 |
@@ -94,7 +94,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 5. **先確定性驗證再定案**：每次規劃與定案前須執行本機免連網腳本 `scripts/validate_workspace.ps1`（驗算 JSON、學分、衝堂、重複修課、URL 完整性、決策模型與閘門狀態），再完成獨立審查。
 6. **一處改、處處同步**：課表或目標變動時，依 `paths` 同步所有相關規劃文件、儀表板（若有）與 `CHANGELOG.md`。
 7. **保留舊版**：被取代的文件或舊草稿移至 `paths.archive_dir`（`舊版封存/`），不直接刪除。
-8. **網路與權限紀律**：一般法規與公告查詢使用 `search_web`；若需執行校方查詢腳本而在沙盒內受阻（如 DNS 失敗），須經使用者同意再以沙盒外方式執行；遇到須登入、權限牆或驗證碼時立即停止並標 `[UNVERIFIED]`，不得繞過。
+8. **網路與權限紀律**：一般法規與公告查詢使用網路搜尋工具；若需執行校方查詢腳本而在沙盒內受阻（如 DNS 失敗），須經使用者同意再以沙盒外方式執行；遇到須登入、權限牆或驗證碼時立即停止並標 `[UNVERIFIED]`，不得繞過。
 
 ---
 
@@ -122,7 +122,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 ## 3. 強制上網查核在學學校最新法規與當期時程（Gate G1）
 
 依 [regulation_check.md](./references/regulation_check.md) 執行：
-- 以 `search_web` 查核五大類別（A～E）最新選課辦法／當期時程、學則與入學年度課綱畢業門檻、停修／重修／同名重修規則、跨系／跨院／跨部／上修限制，以及個人進階目標最新簡章（若有）。
+- 使用網路搜尋工具查核五大類別（A～E）最新選課辦法／當期時程、學則與入學年度課綱畢業門檻、停修／重修／同名重修規則、跨系／跨院／跨部／上修限制，以及個人進階目標最新簡章（若有）。
 - 為每筆法規標記**證據等級**（`[OFFICIAL_VERIFIED]`／`[TOOL_CACHED]`／`[UNVERIFIED]`）與**完整未截斷 URL**。
 - 與既有快照比對，記錄查詢日期、修訂日與「有無異動」。重大法規衝突未解或關鍵項目 `[UNVERIFIED]` 時，**觸發 Gate G1**，禁止標記 `confirmed`。
 - 若屬會改檔的任務，同步更新法規快照與 `regulation_check_policy.last_checked`。
@@ -130,7 +130,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 ## 4. 候選課蒐集、證據標記與風險分級
 
 - **有校方 adapter**：依 `references/adapters/<school_adapter>.md` 呼叫對應工具／腳本並注意該校工具限制。
-- **無校方 adapter**：以 `search_web` 查該校官方課程系統與教學大綱；若官網需登入或無法直接存取，請使用者提供查詢結果截圖或匯出檔。
+- **無校方 adapter**：使用網路搜尋工具查該校官方課程系統與教學大綱；若官網需登入或無法直接存取，請使用者提供查詢結果截圖或匯出檔。
 
 每門候選課記錄：課程代碼／流水號、名稱、學分、教師、班別、時段、查詢日與人數／上限、歷年停修（撤選）紀錄（如有公開，**須核對同教師組合實際開課學期數**）、評分方式、歸屬類別、**證據等級（`evidence_tier`）**、**風險分級（`risk_level`: `low` / `medium` / `high` 與 `risk_reasons`）**、是否允許重複修習（`repeatable`）、資料來源。
 

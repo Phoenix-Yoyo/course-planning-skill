@@ -10,22 +10,23 @@
 
 ## 2. `ntut-course` MCP 工具與常見實測限制
 
-呼叫方式：`call_mcp_tool(ServerName="ntut-course", ToolName=…, Arguments={…})`；`year`、`sem` 皆傳字串（如 `"115"`、`"2"`）。
+透過 MCP 伺服器 `ntut-course` 呼叫下列工具（各 AI 客戶端的 MCP 工具呼叫介面可能不同）；`year`、`sem` 參數皆傳字串（如 `"115"`、`"2"`）。（以下實測限制最近重測日期：`2026-12-24`，抽測 `114/1`、`115/1`、`115/2`）
 
 | 限制 | 實測現象 | 正確做法 |
 | :--- | :--- | :--- |
-| **1. `code` 參數只吃課程編碼** | 傳學期課號（6 碼選課序號）會回 `NOT_FOUND` | MCP 一律傳跨學期穩定課程編碼 |
-| **2. 多班別只回其中一班且不標註** | `compare_courses`／`validate_schedule`／`get_course_details`／`check_prerequisites`／`check_course_restrictions` 在同編碼多班時只回其中一班 | **班別層級的時段、教師、衝堂、人數、備註一律用官網腳本核對**；MCP 可輔以 `search_courses(teacher=…)`（有時段、無人數）與 `get_course_history(course_name=編碼, teacher=…)`（含該師班別人數與歷年撤選） |
-| **3. `check_graduation_requirements` 易失準** | 只認有編碼的課（會漏 `code: null`），且可能將跨學期同名同編碼之上下學期課程視為重修去重 | 僅供參考；畢業缺口**一律以規劃文件手算總帳為準** |
-| **4. `evaluate_ects_plan` 細節** | 不對重複編碼去重（跨學期同編碼課須重複列入）；回傳的 `sem` 欄位不可信 | 依規劃分類重複列入；忽略 `sem` 欄位；使用多種自訂係數時（例如 `1.5` 或分數係數保留至小數第四位，如 `4/3` 傳 `1.3333`）各算一次 |
-| **5. `regulations` 快取非即時** | `get_data_freshness` 可能回傳 `last_fetch_source: "fallback"`、`last_updated: null` | 法規條文一律以 `search_web` 查 `oaa.ntut.edu.tw` 與官方公告 PDF 為準 |
+| **1. `code` 參數只吃課程編碼** | `code`／`course_code`／`course_codes` 傳 6 碼選課序號（如 `348143`、`366777`）會回 `COURSE_NOT_FOUND`／`NOT_FOUND`／`notFound`／`[]`（即使錯誤訊息提示「6 碼數字代碼」範例仍無效；`search_courses(keyword=6碼)` 亦回 `[]`） | MCP 一律傳跨學期穩定課程編碼（如 `3002011`、`1418003`、`2B02003`） |
+| **2. 多班別／共用課碼只回其中一班且不標註** | `compare_courses`／`validate_schedule`／`get_course_details`／`check_prerequisites`／`check_course_restrictions`／`export_schedule_ics` 在同編碼多班（如 `3002011`、`1416004`）或共用課碼（如 `0199997`）時只回其中一班 | **班別層級的時段、教師、衝堂、人數、備註一律用官網腳本核對**；MCP 可輔以 `search_courses(keyword=編碼)`／`search_courses(teacher=…)`（含各班時段與部別，無 6 碼課號、班名與人數）與 `get_course_history(course_name=編碼, teacher=…)`（含該師班別人數與歷年撤選，無時段與 6 碼課號） |
+| **3. `check_graduation_requirements` 易失準** | 只認快取內查得到的課程編碼（查無編碼課列入 `unused_courses`），且將重複同編碼列入 `duplicated_courses_excluded`（跨學期同名同編碼之上下學期課程可能被誤去重） | 僅供參考；畢業缺口**一律以規劃文件手算總帳為準** |
+| **4. `evaluate_ects_plan` 細節** | 不對重複編碼去重（同編碼會重複計入學分）；回傳的 `sem` 欄位一律為該課於快取中的最新學期（如 `115/1`），非實際修課學期 | 依規劃分類重複列入；忽略 `sem` 欄位；使用多種自訂係數時（例如 `1.5` 或分數係數保留至小數第四位，如 `4/3` 傳 `1.3333`）各算一次 |
+| **5. `regulations` 快取非即時** | `get_data_freshness` 實測回傳 `is_cached: false`、`last_fetch_source: "fallback"`、`last_updated: null` | 法規條文一律以網路搜尋工具查 `oaa.ntut.edu.tw` 與官方公告 PDF 為準 |
+| **6. `search_courses` 篩選參數地雷** | `courseType` 參數說明寫 `'必修'`／`'選修'`，但實測傳中文回 `[]`；搜博雅課傳 `keyword="博雅課程"` 或 `target_departments=["通識教育中心"]` 亦回 `[]` | `courseType` 須傳北科大實際修別符號（`"▲"`、`"★"`、`"△"`、`"☆"`）；搜博雅課改搜具體課名，或搭配 `target_classes=["博雅課程(一)"]`、`target_departments=["通識中心"]`（正確單位名以 `get_departments` 為準） |
+| **7. `check_course_restrictions` 誤判博雅課** | 除僅檢查進修部與碩博班（不含跨系班名額與年級限制，且多班別只回一班）外，實測對大學部「博雅課程」（如 `1416019`、`1410142`、`1416004`）會誤判 `is_graduate_level: true` | **不可**直接據此判定為研究所課程；開課部別與修課對象一律以官網課表核對 |
 
 其他提醒：
-- `search_courses` 搜通識博雅課時，**不可用 `keyword="博雅課程"`**（可能回空陣列），須改搜具體課名。
+- `get_programs`／`get_program_courses` 在 `115/1` 實測皆回傳 `course_count: 0` 與空課程清單 `[]`；微學程歸屬可暫查 `get_course_details` 的 `interdisciplinary` 欄位，並以官網微學程網頁為準。
 - 若確認某課程在當期**僅開 1 班（含跨班合開）**，可輔助呼叫 `get_course_details` 讀取快照級 `hours`、`lab`、`notes`（含合開班別與實驗屬性）作為 MCP 參考值；但 6 碼選課序號與即時人數仍須標明待官網腳本核對。
 - 引用 `get_course_history` 統計停修（撤選）時，須核對**同教師組合實際開課學期數**，不可將整門課紀錄套用至僅任教部分年度之教師組合。
-- `check_course_restrictions` 只檢查進修部與碩博班，**不含**跨系班名額與年級限制。
-- 尚未開學的學期，MCP 當期 `peopleWithdraw` 與官網撤選欄必為 `0`，撤選風險一律查 `get_course_history` 歷年紀錄。
+- 尚未開學的學期（如實測 `115/2` 之 `1416019`、`1418003`），MCP 當期 `people`、`peopleWithdraw` 與官網撤選欄皆為 `0`，撤選風險一律查 `get_course_history` 歷年紀錄。
 
 ## 3. 官網逐班核對腳本（權威來源）
 
