@@ -1,0 +1,91 @@
+{
+  "_說明": "course-planning skill 通用機讀範本（schema v2.0）。新專案請複製至 04_規劃文件/student_profile.json 後依實際資訊填寫；未知或未驗證資料請填 null，不要編造。",
+  "_format_notes": {
+    "standard_year": "適用課綱年度（可填民國或西元學年，請註明於 notes 或文件）",
+    "recurring_busy_slots": "格式範例：{ \"wed\": [\"5\", \"6\"] }，鍵名用 mon/tue/wed/thu/fri/sat/sun，值為節次字串陣列",
+    "taken_courses.completed": "依學期分組，例如：{ \"113-1\": [{ \"code\": \"MATH101\", \"name\": \"微積分(一)\", \"credit\": 3, \"score\": 88 }] }",
+    "taken_courses.in_progress": "當學期在修課程陣列，結構同 completed 單筆元素（可省略 score）",
+    "graduation_rules.categories": "建議元素：{ \"id\": \"core\", \"name\": \"共同必修\", \"min_credits\": 28, \"overflow_to\": \"free\" }",
+    "current_plan.courses": "建議元素：{ \"course_id\": \"課號或流水號\", \"code\": \"課程識別碼/編碼\", \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"二2,3,4\", \"stage\": \"狀態\" }",
+    "current_plan.selection_stages": "建議元素：{ \"stage\": \"初選\", \"dates\": \"YYYY/MM/DD-MM/DD\", \"status\": \"未開始\", \"note\": \"說明\" }",
+    "current_plan.backups": "建議元素：{ \"course_id\": \"課號\", \"code\": null, \"name\": \"課名\", \"teacher\": \"教師\", \"slots\": \"時段\", \"trigger\": \"觸發條件\", \"cascade\": \"連動影響\" }",
+    "milestones": "建議元素：{ \"date\": \"YYYY-MM\", \"item\": \"重要死線\" }",
+    "open_items": "字串陣列，記錄待確認或待補資料項目"
+  },
+  "schema_version": "2.0",
+  "last_updated": "YYYY-MM-DD",
+  "school_adapter": null,
+  "paths": {
+    "profile": "04_規劃文件/student_profile.json",
+    "goals_dir": "01_要求與目標",
+    "regulations_dir": "02_法規與官方公告",
+    "transcripts_dir": "03_成績單與系統截圖",
+    "archive_dir": "03_成績單與系統截圖/舊版封存",
+    "planning_dir": "04_規劃文件",
+    "changelog": "04_規劃文件/CHANGELOG.md",
+    "dashboards": []
+  },
+  "student": {
+    "id": null,
+    "name": null,
+    "university": null,
+    "college": null,
+    "department": null,
+    "division": null,
+    "degree": "學士",
+    "standard_year": null,
+    "expected_graduation": null,
+    "current_semester": null,
+    "planning_target_semester": null
+  },
+  "regulation_check_policy": {
+    "official_domains": [],
+    "must_check_topics": [
+      "A. 選課辦法與當期時程",
+      "B. 學則與入學課綱畢業門檻",
+      "C. 停修（撤選）、重修與重複修課規定",
+      "D. 跨系／跨院／上修限制（及跨部，如該校適用）",
+      "E. 進階目標最新要求（若有）"
+    ],
+    "last_checked": null
+  },
+  "priority_order": ["畢業", "主要進階目標", "成績/排名", "時間餘裕", "次要目標"],
+  "targets": {
+    "primary": null,
+    "secondary": null,
+    "notes": ""
+  },
+  "recurring_busy_slots": {},
+  "recurring_busy_note": "",
+  "credit_limits": {
+    "max_per_semester": null,
+    "min_per_semester": null,
+    "overload_max": null,
+    "overload_conditions": null,
+    "reduced_min_conditions": null,
+    "source": null
+  },
+  "graduation_rules": {
+    "total_credits": null,
+    "categories": [],
+    "non_credit_requirements": [],
+    "rules_source": null
+  },
+  "taken_courses": {
+    "completed": {},
+    "in_progress": [],
+    "withdrawn": [],
+    "missing_known": []
+  },
+  "current_plan": {
+    "semester": null,
+    "target_credits": null,
+    "status": null,
+    "official_verified": null,
+    "courses": [],
+    "selection_stages": [],
+    "backups": []
+  },
+  "milestones": [],
+  "open_items": []
+}

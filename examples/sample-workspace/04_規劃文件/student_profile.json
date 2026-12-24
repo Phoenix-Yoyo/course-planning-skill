@@ -1,0 +1,103 @@
+{
+  "_說明": "完全虛構的去識別化示範 student_profile.json（schema v2.0）。",
+  "schema_version": "2.0",
+  "last_updated": "2024-09-01",
+  "school_adapter": null,
+  "paths": {
+    "profile": "04_規劃文件/student_profile.json",
+    "goals_dir": "01_要求與目標",
+    "regulations_dir": "02_法規與官方公告",
+    "transcripts_dir": "03_成績單與系統截圖",
+    "archive_dir": "03_成績單與系統截圖/舊版封存",
+    "planning_dir": "04_規劃文件",
+    "changelog": "04_規劃文件/CHANGELOG.md",
+    "dashboards": []
+  },
+  "student": {
+    "id": "S00000001",
+    "name": "範例學生",
+    "university": "範例大學",
+    "college": "理學院",
+    "department": "資訊與資料科學學系",
+    "division": "日間部",
+    "degree": "學士",
+    "standard_year": 112,
+    "expected_graduation": "116-1",
+    "current_semester": "113-1",
+    "planning_target_semester": "113-2"
+  },
+  "regulation_check_policy": {
+    "official_domains": ["oaa.example.edu.tw"],
+    "must_check_topics": [
+      "A. 選課辦法與當期時程",
+      "B. 學則與 112 課綱畢業門檻",
+      "C. 停修（撤選）、重修與重複修課規定",
+      "D. 跨系／跨院／上修限制",
+      "E. 研究所最新官方申請要求"
+    ],
+    "last_checked": "2024-09-01"
+  },
+  "priority_order": ["畢業", "主要進階目標", "成績/排名", "時間餘裕", "次要目標"],
+  "targets": {
+    "primary": "準時畢業與研究所申請",
+    "secondary": null,
+    "notes": "申請截止前須修完基礎核心課程並維持穩定排名。"
+  },
+  "recurring_busy_slots": { "wed": ["3", "4"] },
+  "recurring_busy_note": "系會與實驗室例會",
+  "credit_limits": {
+    "max_per_semester": 25,
+    "min_per_semester": 9,
+    "overload_max": 31,
+    "overload_conditions": "前學期班排前 20%",
+    "reduced_min_conditions": null,
+    "source": "範例大學學生選課辦法（2024-05-10 修正）"
+  },
+  "graduation_rules": {
+    "total_credits": 128,
+    "categories": [
+      { "id": "core", "name": "共同必修", "min_credits": 28, "overflow_to": "free" },
+      { "id": "major_required", "name": "專業必修", "min_credits": 48 },
+      { "id": "major_elective", "name": "專業選修", "min_credits": 32 },
+      { "id": "free", "name": "自由選修", "min_credits": 20 }
+    ],
+    "non_credit_requirements": ["體育 4 學期", "英文畢業門檻 B2", "實務專題"],
+    "rules_source": "02_法規與官方公告/regulations_snapshot.md"
+  },
+  "taken_courses": {
+    "completed": {
+      "112-1": [
+        { "code": "CS101", "name": "程式設計導論", "credit": 3, "score": 88 },
+        { "code": "MATH101", "name": "基礎數學(一)", "credit": 3, "score": 85 }
+      ]
+    },
+    "in_progress": [],
+    "withdrawn": [],
+    "missing_known": []
+  },
+  "current_plan": {
+    "semester": "113-2",
+    "target_credits": 18,
+    "status": "範例草稿",
+    "official_verified": null,
+    "courses": [
+      { "course_id": "STAT20101", "code": "STAT201", "name": "機率與統計", "teacher": "教師A", "credit": 3, "slots": "二2,3,4", "stage": "預計加選" },
+      { "course_id": "CS20202", "code": "CS202", "name": "資料結構", "teacher": "教師B", "credit": 3, "slots": "四2,3,4", "stage": "預計加選" }
+    ],
+    "selection_stages": [
+      { "stage": "初選", "dates": "2025/1/10-1/15", "status": "未開始", "note": "範例日期" },
+      { "stage": "加退選", "dates": "2025/2/22-3/5", "status": "未開始", "note": "範例日期" }
+    ],
+    "backups": [
+      { "course_id": "CS20203", "code": "CS202", "name": "資料結構", "teacher": "教師C", "slots": "四2,3,4", "trigger": "CS20202 額滿", "cascade": "同時段替補，無衝堂" }
+    ]
+  },
+  "milestones": [
+    { "date": "2025-05", "item": "確認實務專題指導教授" },
+    { "date": "2025-11", "item": "完成語言檢定與研究所申請送件" }
+  ],
+  "open_items": [
+    "確認 113-2 官方課表公布後逐班核對時段與人數上限",
+    "開學前重新上網查核最新選課公告與停修（撤選）截止日"
+  ]
+}

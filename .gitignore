@@ -1,0 +1,21 @@
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Temporary / generated files
+*.tmp
+*.log
+*.bak
+*.ics
+
+# Keep personal transcripts or exports out of this skill repo if accidentally dropped in
+*.pdf
+*.png
+*.jpg
+*.jpeg
