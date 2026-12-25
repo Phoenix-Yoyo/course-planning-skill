@@ -1,7 +1,9 @@
 {
   "_說明": "course-planning skill 通用機讀範本（schema v3.0，向下相容 v2.0 priority_order）。新專案請複製至 04_規劃文件/student_profile.json 後依實際資訊填寫；未知或未驗證資料請填 null，不要編造。決策模型說明請見 references/decision_framework.md。",
   "_format_notes": {
-    "standard_year": "適用課綱年度（可填民國或西元學年，請註明於 notes 或文件）",
+    "degree": "學位層級（如 '學士' | '碩士' | '博士' | '副學士'），依學生實際學籍填寫",
+    "standard_year": "適用課綱年度（可填民國或西元學年，請註明於 notes 或文件；未核對前標 [UNVERIFIED]）",
+    "credit_limits_and_graduation_rules": "僅填寫官方原文明載之數值與條件；原文未載明者填 null 並於法規快照標 [UNVERIFIED]，嚴禁自行推論或以通例補白",
     "decision_model.mode": "必填，可選：'lexicographic'（階梯優先序）| 'tiered'（分層並列）| 'weighted'（加權權衡，啟用 weight 總和=100）| 'pareto'（純多方案比較）",
     "decision_model.tie_break_policy": "'present_options'（預設，進入模式 D 權衡矩陣）| 'prefer_lower_risk' | 'prefer_higher_flexibility'",
     "decision_model.hard_constraints": "使用者自訂不可違反底線陣列，元素範例：{ \"id\": \"hc_gpa\", \"name\": \"獎學金 GPA 底線\", \"rule\": \"每學期 GPA >= 3.5\", \"enabled\": true, \"source\": \"獎學金辦法\" }",
@@ -13,9 +15,9 @@
     "taken_courses.in_progress": "當學期在修課程陣列，結構同 completed 單筆元素（可省略 score 與 passed）",
     "graduation_rules.categories": "建議元素：{ \"id\": \"core\", \"name\": \"共同必修\", \"min_credits\": 28, \"overflow_to\": \"free\" }",
     "current_plan.status": "建議枚舉：'confirmed' | 'provisional' | 'draft' | 'options_pending' | 'blocked'",
-    "current_plan.courses": "建議元素：{ \"course_id\": \"課號或流水號\", \"code\": \"課程識別碼/編碼\", \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"二2,3,4\", \"category\": \"major_required\", \"stage\": \"狀態\", \"evidence_tier\": \"OFFICIAL_VERIFIED\", \"risk_level\": \"low|medium|high\", \"risk_reasons\": [], \"repeatable\": false }",
+    "current_plan.courses": "建議元素：{ \"course_id\": \"課號或流水號\", \"code\": \"課程識別碼/編碼\", \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"二2,3,4\", \"category\": \"major_required\", \"stage\": \"狀態\", \"evidence_tier\": \"OFFICIAL_VERIFIED\", \"risk_level\": \"low|medium|high\", \"risk_reasons\": [], \"repeatable\": false }（JSON 之 evidence_tier 使用不含方括號之純字串：OFFICIAL_VERIFIED | TRANSCRIPT_VERIFIED | TOOL_CACHED | HISTORICAL_EST | USER_STATED | UNVERIFIED）",
     "current_plan.selection_stages": "建議元素：{ \"stage\": \"初選\", \"dates\": \"YYYY/MM/DD-MM/DD\", \"status\": \"未開始\", \"note\": \"說明\" }",
-    "current_plan.backups": "建議元素：{ \"replaces\": \"欲替補之 course_id/code/name\", \"course_id\": \"課號\", \"code\": null, \"name\": \"課名\", \"teacher\": \"教師\", \"slots\": \"時段\", \"trigger\": \"觸發條件\", \"cascade\": \"連動影響\" }",
+    "current_plan.backups": "建議元素：{ \"replaces\": \"欲替補之 course_id/code/name\", \"course_id\": \"課號\", \"code\": null, \"name\": \"課名\", \"credit\": 3, \"teacher\": \"教師\", \"slots\": \"時段\", \"repeatable\": false, \"trigger\": \"觸發條件\", \"cascade\": \"連動影響\" }",
     "current_plan.stress_test": "三項最壞情境壓力測試結果：S1 抽籤/搶課全落選最低學分、S2 任一高風險課期中停修後最低學分與擋修連鎖影響、S3 備援切換後是否仍符合所有硬約束",
     "milestones": "建議元素：{ \"date\": \"YYYY-MM\", \"item\": \"重要死線\" }",
     "open_items": "字串陣列，記錄待確認或待補資料項目"
@@ -40,7 +42,7 @@
     "college": null,
     "department": null,
     "division": null,
-    "degree": "學士",
+    "degree": null,
     "standard_year": null,
     "expected_graduation": null,
     "current_semester": null,

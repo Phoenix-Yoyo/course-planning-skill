@@ -18,7 +18,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
    - **若都找不到**（空白或剛建立的資料夾）→ 讀 [workspace_bootstrap.md](./references/workspace_bootstrap.md)，**先執行 Phase 1 唯讀調查並通過 `G-Init`，再動工建檔**。
    - **若找到** → 依 `paths` 對應各資料夾路徑；辨識 `schema_version`（`"3.0"` 或相容解讀 `"2.0"`，詳見 [decision_framework.md](./references/decision_framework.md)）；先讀 `open_items` 與 `CHANGELOG.md` 最近幾筆。
 3. **載入學校 Adapter（若有）**：
-   - 若 profile 的 `school_adapter` 非空，讀取對應 [references/adapters/](./references/adapters/README.md) 檔案（`references/adapters/<school_adapter>.md`），套用該校專屬的查詢工具、腳本與實務規則。
+   - 若 profile 的 `school_adapter` 非空，讀取對應 [references/adapters/](./references/adapters/README.md) 檔案（`references/adapters/<school_adapter>.md`），套用該校專屬的查詢工具、腳本與官方查核清單。
    - 若無對應 adapter，直接使用網路搜尋工具查核在學學校官方教務與選課網頁。
 4. **情境路由**：
 
@@ -48,7 +48,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 | :--- | :--- | :--- | :--- |
 | **G-Init. 啟動前調查** | 新專案建檔前（Bootstrap Phase 1） | 預設使用者零情報，經白話漸進引導完成工作區盤點與時點確認、學籍與 `decision_model` 定案（未知可采 `pareto` 起步）、adapter 判定與 A～E 法規代查，且白話確認總表獲使用者同意 | **嚴禁建立資料夾、搬檔或寫入任何檔案**；改輸出 **模式 C-1**（白話調查進度與待確認問題），待使用者同意後再進入 Phase 2（除非使用者明文要求先建空白骨架並標 `blocked`） |
 | **G0. 工作區基線** | 步驟 1 | `student_profile.json` 語法合法、必要路徑存在、已完成基線腳本檢查（或明註受限） | 語法錯誤或檔缺失 → 停止改排，先修復基準檔（狀態 `blocked`） |
-| **G1. 法規與證據查核** | 步驟 3 | 已上網查核 A～E 五大類最新法規、無截斷 URL、無未解之重大法規條文衝突 | 關鍵法規 `[UNVERIFIED]` 或有重大衝突 → 禁止標為 `confirmed`（降級為 `provisional`／`draft`） |
+| **G1. 法規與證據查核** | 步驟 3 | 已上網查核 A～E 五大類最新法規、無截斷 URL、無未解之重大法規條文衝突、無自行解讀或推論補白 | 關鍵法規 `[UNVERIFIED]`、有重大衝突或依賴原文未載推論 → 禁止標為 `confirmed`（降級為 `provisional`／`draft`） |
 | **G2. 決策模型完整** | 步驟 2 | `decision_model.mode` 已設定且欄位合法（`weighted` 總和=100），或合法 v2.0 `priority_order` 相容模式 | `mode` 為空／無效／權重總和錯誤 → 阻擋排課裁決，先與使用者確認決策模型 |
 | **G3. 硬約束零違反** | 步驟 5 | 系統 4 項法規硬約束＋所有啟用之自訂 `hard_constraints` 全數通過 | 任一硬約束違反或硬約束彼此互斥 → 宣告 `INFEASIBLE`，列出衝突與放寬選項 |
 | **G4. 多方案權衡決策** | 步驟 6 | 明確判定為單一勝出方案，或已由使用者從模式 D 權衡矩陣拍板選定 | 觸發多方案條件（並列／分差過小／`pareto`／違反 `min_acceptable`）→ 停止改檔，輸出 **模式 D** 待選邊 |
@@ -84,7 +84,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
    - **嚴禁把單一優先順序（例如「準時畢業永遠優先」）當作預設假設**；若未設定決策模型，觸發 Gate G2 阻擋並詢問使用者。
    - 若觸發多方案條件，必須呈現權衡矩陣交由使用者決定，不得越權替使用者拍板。
 2. **先調查結束、再動工修改／建檔（預設零情報白話引導）**：既有專案先讀後改（所有學籍、規則、已修課、目標與待辦都以檔案為準；與使用者口述衝突時先指出差異再確認）；從零開始的新專案預設使用者不熟校規與專有名詞，須採白話漸進引導（Round 1～3）並由 AI 主動上網代查校規，**禁止術語轟炸**；在白話確認總表獲使用者同意通過 `G-Init` 前，不得建立目錄或寫檔。
-3. **每次必查在學學校最新法規（強制）**：不論整學期規劃、調整課表或唯讀健檢，每次皆須依 [regulation_check.md](./references/regulation_check.md) 主動上網查核最新選課辦法、學則／畢業門檻、修法公告與當期時程；**不可只憑舊快照或記憶**。
+3. **每次必查在學學校最新法規，嚴禁自行解讀（強制）**：不論整學期規劃、調整課表或唯讀健檢，每次皆須依 [regulation_check.md](./references/regulation_check.md) 主動上網查核最新選課辦法、學則／畢業門檻、修法公告與當期時程；**不可只憑舊快照、Adapter 或記憶，更嚴禁對法規原文未載事項自行解讀、延伸推論或以「一般通例」補白**（原文未明載或有歧義者一律標 `[UNVERIFIED]` 並請使用者洽權責單位確認）。
 4. **多來源與衝突揭露**：
    - 法規、修法生效日與選課時程 → **在學學校官方最新網頁／PDF**（`[OFFICIAL_VERIFIED]`）為準。
    - 選課人數、時段、教師、是否開課 → **學校官方課程系統** 為準（MCP／第三方爬蟲僅為 `[TOOL_CACHED]`）。
@@ -124,7 +124,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 依 [regulation_check.md](./references/regulation_check.md) 執行：
 - 使用網路搜尋工具查核五大類別（A～E）最新選課辦法／當期時程、學則與入學年度課綱畢業門檻、停修／重修／同名重修規則、跨系／跨院／跨部／上修限制，以及個人進階目標最新簡章（若有）。
 - 為每筆法規標記**證據等級**（`[OFFICIAL_VERIFIED]`／`[TOOL_CACHED]`／`[UNVERIFIED]`）與**完整未截斷 URL**。
-- 與既有快照比對，記錄查詢日期、修訂日與「有無異動」。重大法規衝突未解或關鍵項目 `[UNVERIFIED]` 時，**觸發 Gate G1**，禁止標記 `confirmed`。
+- 僅忠實引用官方網頁或公告 PDF **明文記載**的條文與條件，**不得自行解讀或推論原文未載之細節**；重大法規衝突未解或關鍵項目 `[UNVERIFIED]` 時，**觸發 Gate G1**，禁止標記 `confirmed`。
 - 若屬會改檔的任務，同步更新法規快照與 `regulation_check_policy.last_checked`。
 
 ## 4. 候選課蒐集、證據標記與風險分級
@@ -132,12 +132,12 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 - **有校方 adapter**：依 `references/adapters/<school_adapter>.md` 呼叫對應工具／腳本並注意該校工具限制。
 - **無校方 adapter**：使用網路搜尋工具查該校官方課程系統與教學大綱；若官網需登入或無法直接存取，請使用者提供查詢結果截圖或匯出檔。
 
-每門候選課記錄：課程代碼／流水號、名稱、學分、教師、班別、時段、查詢日與人數／上限、歷年停修（撤選）紀錄（如有公開，**須核對同教師組合實際開課學期數**）、評分方式、歸屬類別、**證據等級（`evidence_tier`）**、**風險分級（`risk_level`: `low` / `medium` / `high` 與 `risk_reasons`）**、是否允許重複修習（`repeatable`）、資料來源。
+每門候選課記錄：課程代碼／流水號、名稱、學分、教師、班別、時段、查詢日與人數／上限、歷年停修（撤選）紀錄（如有公開，**須核對同教師組合實際開課學期數**）、評分方式、歸屬類別、**證據等級（`evidence_tier`，JSON 欄位使用不含方括號的純字串如 `"OFFICIAL_VERIFIED"`）**、**風險分級（`risk_level`: `low` / `medium` / `high` 與 `risk_reasons`）**、是否允許重複修習（`repeatable`）、資料來源。
 
 **風險分級標準**：
 - `high`：接近或超過名額上限需抽籤、歷年停修（撤選）偏高、外系／上修限制嚴格、純大考且先修基礎落差大，或關鍵資訊 `[UNVERIFIED]`。
 - `medium`：有一定選課競爭或評分負擔、具部分先修銜接壓力。
-- `low`：本班必選修保證名額、評分穩定、時間與基礎皆充足。
+- `low`：依當期官方選課辦法／公告確認具優先或保障名額（如系統已帶入之本班必修）、評分穩定、時間與基礎皆充足。
 
 **通用防誤判規則**：
 - **有公開人數與停修（撤選）欄位的學校**：尚未開學的學期當期停修（撤選）欄必為 `0`，不代表零風險，須參考歷年紀錄（`[HISTORICAL_EST]`）；分發／抽籤前人數欄為 `0` 可能代表尚未分發，不代表無人選；上限常在備註欄或大綱，查無則寫「上限未公布」。
@@ -166,7 +166,7 @@ description: 通用大學課程規劃標準作業流程（SOP）。適用於任�
 ## 7. 風險分級備援、壓力測試與選課時程
 
 ### 7.1 風險分級備援
-- `high` 風險課：**強制**提供同時段或可行之對稱備選（填妥 `replaces`、`course_id`、`name`、`teacher`、`slots`、`trigger`、`cascade`）。
+- `high` 風險課：**強制**提供同時段或可行之對稱備選（填妥 `replaces`、`course_id`、`code`、`name`、`credit`、`teacher`、`slots`、`trigger`、`cascade`）。
 - `medium` 風險課：**建議**提供備選方案。
 - `low` 風險課：選用備選。
 

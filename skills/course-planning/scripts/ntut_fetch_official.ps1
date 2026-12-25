@@ -26,7 +26,7 @@ param(
   [string[]]$Depts,
   [switch]$Json
 )
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 # -File 模式下陣列參數不可靠：一律允許以逗號分隔的單一字串傳入並自動修剪空白
 $Classes = @($Classes | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($Sections) { $Sections = @($Sections | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }

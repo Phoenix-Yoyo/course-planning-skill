@@ -2,7 +2,10 @@
 
 > **學校**：範例大學｜**適用課綱**：112 學年度 資訊與資料科學學系｜**最後查核日**：`2024-09-01`  
 > **雙日期規則**：表頭記錄最近一次全面查核日期；每列記錄該項實際查核日期。  
-> **證據等級代碼**：`[OFFICIAL_VERIFIED]`｜`[TRANSCRIPT_VERIFIED]`｜`[TOOL_CACHED]`｜`[HISTORICAL_EST]`｜`[USER_STATED]`｜`[UNVERIFIED]`
+> **證據等級代碼**：`[OFFICIAL_VERIFIED]`｜`[TRANSCRIPT_VERIFIED]`｜`[TOOL_CACHED]`｜`[HISTORICAL_EST]`｜`[USER_STATED]`｜`[UNVERIFIED]`  
+> **URL 完整與忠實引用原則**：嚴禁使用 `...` 截斷 URL；僅記錄官方原文明載之規定，原文未載明之細節一律標註 `[UNVERIFIED]` 並註明待洽權責單位，嚴禁自行解讀或推論補白。
+
+## 法規與公告查核表
 
 | 編號／類別 | 法規／公告名稱 | 修訂日期／文號 | 發布單位與完整來源 URL | 證據等級 | 上次查核日 | 關鍵規則摘要 | 狀態／異動註記 |
 | :--- | :--- | :---: | :--- | :---: | :---: | :--- | :--- |
